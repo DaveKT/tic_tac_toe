@@ -111,3 +111,9 @@ Changed files:
 - `ai.py` — `minimax()` gains an optional `max_depth` parameter; `best_move()` gains a `difficulty` parameter (`"easy"` or `"hard"`, default `"hard"`).
 - `gui.py` — Difficulty dropdown added to the control bar; enabled only in Human vs Computer mode; `_play_ai_turn()` passes the selected difficulty to `best_move()`.
 - `tests/test_ai.py` — 5 new tests: easy takes wins, easy blocks losses, hard is identical to the default, easy is beatable by optimal X, hard is never beaten.
+
+### v4 — Bug fix: Reset Stats clears winner message
+**Fixed:** Clicking "Reset Stats" after a game ended with a winner (e.g. "X wins!") left the winner message displayed in the status bar. Reset Stats now starts a new game as well, clearing the board, the status message, and the statistics together.
+
+Changed files:
+- `gui.py` — `_reset_stats()` calls `_new_game()` instead of only `_refresh_stats()`, so the board, status label, and stats are all reset together.

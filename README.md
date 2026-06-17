@@ -100,3 +100,4 @@ python3 -m unittest discover tests -v
 | v1 | Initial release: Tkinter GUI, minimax AI, three game modes, 16 unit tests |
 | v2 | Persistent statistics: X wins / O wins / draws saved to `stats.json`, Reset Stats button, 10 new unit tests |
 | v3 | Beatable computer: Easy difficulty (depth-limited minimax) added alongside Hard; difficulty selector in Human vs Computer mode; 5 new unit tests |
+| v4 | Bug fix: Reset Stats now also clears the winner message and resets the board |

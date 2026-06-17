@@ -100,7 +100,7 @@ class TicTacToeApp:
     def _reset_stats(self):
         self._result_recorded = False
         self._stats.reset()
-        self._refresh_stats()
+        self._new_game()
 
     def _new_game(self):
         self._result_recorded = False
