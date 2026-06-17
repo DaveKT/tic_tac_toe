@@ -52,14 +52,6 @@
 
 ---
 
-## 2026-06-17 — v4: Bug Fix — Reset Stats Clears Winner Message
-
-- **Fixed:** Clicking "Reset Stats" after a game ended (e.g. "X wins!") left the winner message displayed in the status bar
-- `_reset_stats()` now calls `_new_game()` instead of only `_refresh_stats()`, so the board, status label, and statistics are all reset together
-- All 31 existing tests continue to pass
-
----
-
 ## 2026-05-21 — Security Review & Repository Organisation
 
 - Full security review of all source files (`main.py`, `game.py`, `ai.py`, `gui.py`, `stats.py`)
@@ -67,3 +59,11 @@
 - Moved project documentation (`PLAN.md`, `TIMELINE.md`, `FEATURE_IDEAS.md`, `SECURITY_REPORT.md`) into a new `docs/` folder
 - Updated `README.md` project layout section to reflect the new structure
 - Added two new feature ideas to `docs/FEATURE_IDEAS.md`: Online Multiplayer and Dark Mode
+
+---
+
+## 2026-06-17 — v4: Bug Fix — Reset Stats Clears Winner Message
+
+- **Fixed:** Clicking "Reset Stats" after a game ended (e.g. "X wins!") left the winner message displayed in the status bar
+- `_reset_stats()` now calls `_new_game()` instead of only `_refresh_stats()`, so the board, status label, and statistics are all reset together
+- All 31 existing tests continue to pass
