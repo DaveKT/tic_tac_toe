@@ -71,6 +71,7 @@
 ---
 
 ## 2026-09-16 — v5: Dark Mode
+**Commit:** `dd15471` — Add dark mode with light/dark palettes and persisted preference
 
 - **Added:** a **Dark** checkbox beside Reset Stats that switches the window, board, and text to a dark palette, repainting the live window instantly and persisting across restarts
 - New `theme.py` — 13 color tokens in `LIGHT`/`DARK` palettes plus `palette()`/`toggle()`/`mark_color()`; imports no tkinter, so it is testable headlessly
