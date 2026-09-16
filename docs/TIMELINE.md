@@ -67,3 +67,17 @@
 - **Fixed:** Clicking "Reset Stats" after a game ended (e.g. "X wins!") left the winner message displayed in the status bar
 - `_reset_stats()` now calls `_new_game()` instead of only `_refresh_stats()`, so the board, status label, and statistics are all reset together
 - All 31 existing tests continue to pass
+
+---
+
+## 2026-09-16 — v5: Dark Mode
+
+- **Added:** a **Dark** checkbox beside Reset Stats that switches the window, board, and text to a dark palette, repainting the live window instantly and persisting across restarts
+- New `theme.py` — 13 color tokens in `LIGHT`/`DARK` palettes plus `palette()`/`toggle()`/`mark_color()`; imports no tkinter, so it is testable headlessly
+- New `settings.py` — `SettingsStore` mirroring `StatsTracker` (atomic write, validated load); kept out of `stats.json` because `StatsTracker.reset()` would have wiped the theme on every Reset Stats
+- Forced the `clam` ttk theme for both palettes: the macOS default `aqua` theme discards colors set via `ttk.Style`, and using one theme for both modes means toggling changes colors without shifting widget metrics
+- Board cells changed from `tk.Button` to `tk.Label` with `<Button-1>` bindings — classic buttons ignore `-background` on macOS, so the board could not otherwise go dark; hover feedback added via `<Enter>`/`<Leave>`
+- X and O now render in per-mark colors so the board stays legible on a dark surface
+- Fixed `side_menu` being left enabled at startup in Human vs Human mode, and replaced a literal `" "` with `game.EMPTY` in `_on_cell_click`
+- 29 new tests (31 → 60): 12 for the palettes (token parity, hex format, WCAG AA contrast), 10 for settings persistence, 7 display-guarded GUI smoke tests that skip on CI
+- Known limitation: `ttk.OptionMenu` dropdown popups are OS-rendered `tk.Menu` widgets on macOS and may stay light

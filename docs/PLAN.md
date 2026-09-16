@@ -117,3 +117,22 @@ Changed files:
 
 Changed files:
 - `gui.py` — `_reset_stats()` calls `_new_game()` instead of only `_refresh_stats()`, so the board, status label, and stats are all reset together.
+
+### v5 — Dark mode
+**Added:** A Dark checkbox next to Reset Stats that switches the window, board, and text to a dark palette. The choice repaints the live window instantly and persists across restarts in `settings.json`.
+
+Two platform constraints shaped the implementation. On macOS the default ttk theme is `aqua`, which draws native controls and **discards** any background/foreground set through `ttk.Style` — so the app now forces the `clam` theme for *both* palettes. Using one theme for both means toggling changes only colors, never widget metrics, so the window does not jump size. The tradeoff is that light mode no longer uses native macOS chrome; the light palette is tuned toward aqua's greys to soften that. Separately, classic `tk.Button` also ignores `-background` on macOS, so the nine board cells became `tk.Label` widgets with `<Button-1>` bindings — the only option that actually renders a dark board. (Tk 9 exposes a native `darkaqua` switch, but it does not exist on the Tk 8.5 shipped with the macOS system Python that `README.md` documents as a supported launcher, so it was not used.)
+
+New files:
+- `theme.py` — 13 color tokens in `LIGHT` / `DARK` palettes, plus `palette()` / `toggle()` / `mark_color()`. Imports no tkinter, so it is unit-testable on a headless runner. `palette()` returns a copy and falls back to the default for any unknown name rather than raising.
+- `settings.py` — `SettingsStore`, mirroring `StatsTracker` (atomic write-then-rename, validated load, silent fallback). Kept separate from `stats.json` because `StatsTracker.reset()` rebuilds its dict from `_KEYS`, which would have wiped the theme every time the user clicked Reset Stats. Its `save()` swallows write failures, unlike `StatsTracker.save()`, because it runs from a UI callback and losing a cosmetic preference beats crashing the toggle.
+- `tests/test_theme.py` — 12 tests: token parity between the palettes, hex-format validation, and WCAG AA contrast (≥ 4.5:1) for text and both marks in both palettes.
+- `tests/test_settings.py` — 10 tests mirroring `tests/test_stats.py`.
+- `tests/test_gui.py` — 7 display-guarded smoke tests; they skip automatically on the headless CI runner.
+- `settings.json` — auto-created at runtime; git-ignored.
+
+Changed files:
+- `gui.py` — forces the `clam` ttk theme; new `_apply_theme()` (the single place that paints), `_toggle_theme()`, and `_on_cell_hover()`; board cells are `tk.Label` (`self.buttons` → `self.cells`); `_refresh()` colors each mark via `theme.mark_color()`; `__init__` accepts optional `settings` / `stats` for testing. Also fixes `side_menu` being left enabled at startup in Human vs Human mode, and uses `game.EMPTY` instead of a literal `" "`.
+- `.gitignore` — excludes `settings.json`.
+
+Known limitation: the `ttk.OptionMenu` dropdown popups are classic `tk.Menu` widgets rendered by the OS on macOS, so they may stay light even in dark mode. The colors are set regardless, which is correct on Linux and Windows.

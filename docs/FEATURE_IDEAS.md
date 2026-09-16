@@ -16,11 +16,11 @@ The app currently only supports local play, requiring both players to share the 
 
 Add online multiplayer support so that two players can connect over a network and play against each other in real time from separate devices.
 
-## Dark Mode
+## ~~Dark Mode~~
 
-The current UI uses a fixed light theme with no option to switch to a darker color scheme. Users who prefer lower-brightness interfaces or work in low-light environments have no alternative.
+~~The current UI uses a fixed light theme with no option to switch to a darker color scheme. Users who prefer lower-brightness interfaces or work in low-light environments have no alternative.~~
 
-Add a dark mode toggle that switches the board, background, and text colors to a dark theme, persisting the user's preference across sessions.
+~~Add a dark mode toggle that switches the board, background, and text colors to a dark theme, persisting the user's preference across sessions.~~
 
 ## ~~Beatable Computer Option~~
 

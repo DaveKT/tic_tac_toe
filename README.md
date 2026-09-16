@@ -12,6 +12,7 @@ A small Python tic-tac-toe game with a Tkinter GUI, three game modes, a minimax 
   - **Easy** — depth-limited minimax that takes wins and blocks immediate losses, but misses forks and multi-move combinations; beatable with good play
 - **Pick your side** (X or O) when playing against the computer
 - **Persistent statistics** — X wins, O wins, and draws are tracked across sessions and saved to `stats.json`; click **Reset Stats** to clear them
+- **Dark mode** — tick **Dark** to switch the window, board, and text to a dark palette; the choice applies instantly and is remembered across sessions in `settings.json`
 - **Pure-logic core** separated from the UI, so it's easy to test and extend
 - **Zero third-party dependencies** — just Python's standard library
 
@@ -22,13 +23,19 @@ tic_tac_toe/
 ├── main.py          # Entry point — launches the Tkinter GUI
 ├── game.py          # Board: state, moves, win/draw detection
 ├── ai.py            # Minimax AI
-├── gui.py           # Tkinter window, mode selection, board rendering
+├── gui.py           # Tkinter window, mode selection, board rendering, theming
 ├── stats.py         # StatsTracker: persistent JSON statistics
+├── theme.py         # Light/dark color palettes (no tkinter import)
+├── settings.py      # SettingsStore: persistent user preferences
 ├── stats.json       # Auto-created at runtime; git-ignored
+├── settings.json    # Auto-created at runtime; git-ignored
 ├── tests/
-│   ├── test_game.py  # Board logic tests
-│   ├── test_ai.py    # AI behavior tests
-│   └── test_stats.py # StatsTracker tests
+│   ├── test_game.py     # Board logic tests
+│   ├── test_ai.py       # AI behavior tests
+│   ├── test_stats.py    # StatsTracker tests
+│   ├── test_theme.py    # Palette parity and contrast tests
+│   ├── test_settings.py # SettingsStore tests
+│   └── test_gui.py      # GUI smoke tests (skipped without a display)
 ├── docs/
 │   ├── PLAN.md           # Development plan (versioned)
 │   ├── TIMELINE.md       # Project timeline
@@ -60,7 +67,7 @@ python3 main.py
 
 ## Running the tests
 
-31 unit tests cover board logic, AI behavior (including sweeps proving Hard never loses and Easy can be beaten by optimal play), and statistics persistence. Tests don't need Tk:
+60 unit tests cover board logic, AI behavior (including sweeps proving Hard never loses and Easy can be beaten by optimal play), statistics and settings persistence, and the color palettes. The GUI smoke tests need a display and skip automatically without one; everything else runs headless:
 
 ```bash
 uv run --python 3.13 -m unittest discover tests -v
@@ -78,6 +85,7 @@ python3 -m unittest discover tests -v
 3. Click any empty cell to place your mark.
 4. Hit **New Game** to reset.
 5. Running totals for X wins, O wins, and draws are shown below the board and persist between sessions. Click **Reset Stats** to clear them.
+6. Tick **Dark** for a dark color scheme. The window repaints immediately and your choice is remembered the next time you launch.
 
 ## Architecture notes
 
@@ -91,7 +99,19 @@ python3 -m unittest discover tests -v
 - Computer moves are scheduled with `root.after()` so the UI repaints between
   turns and Computer-vs-Computer games animate rather than resolving instantly.
 - `StatsTracker` writes `stats.json` atomically (write to a `.tmp` file, then
-  rename) so a crash mid-save cannot corrupt the persisted data.
+  rename) so a crash mid-save cannot corrupt the persisted data. `SettingsStore`
+  mirrors it for `settings.json`, kept as a separate file so that **Reset Stats**
+  cannot wipe the theme preference.
+- `theme.py` holds the palettes as plain data and imports no tkinter, so palette
+  contrast and light/dark token parity are checked by ordinary unit tests.
+- The app forces the **`clam`** ttk theme for both light and dark. macOS's default
+  `aqua` theme draws native controls and discards any color set through
+  `ttk.Style`, so dark mode is impossible under it; using `clam` for both modes
+  also means toggling changes only colors, never widget metrics. The tradeoff is
+  that light mode no longer uses native macOS chrome.
+- Board cells are `tk.Label` widgets with `<Button-1>` bindings rather than
+  `tk.Button`, because classic buttons ignore `-background` on macOS. This is
+  what lets the board itself go dark.
 
 ## Version history
 
@@ -101,3 +121,4 @@ python3 -m unittest discover tests -v
 | v2 | Persistent statistics: X wins / O wins / draws saved to `stats.json`, Reset Stats button, 10 new unit tests |
 | v3 | Beatable computer: Easy difficulty (depth-limited minimax) added alongside Hard; difficulty selector in Human vs Computer mode; 5 new unit tests |
 | v4 | Bug fix: Reset Stats now also clears the winner message and resets the board |
+| v5 | Dark mode: light/dark palettes with a Dark toggle, persisted to `settings.json`; 29 new unit tests |
